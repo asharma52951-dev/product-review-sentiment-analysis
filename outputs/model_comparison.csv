@@ -1,0 +1,8 @@
+Model,Features,Accuracy,Precision,Recall,F1-Score
+Logistic Regression,BoW,1.0,1.0,1.0,1.0
+Naive Bayes,BoW,1.0,1.0,1.0,1.0
+SVM (LinearSVC),BoW,1.0,1.0,1.0,1.0
+Logistic Regression,TF-IDF,1.0,1.0,1.0,1.0
+Naive Bayes,TF-IDF,1.0,1.0,1.0,1.0
+SVM (LinearSVC),TF-IDF,1.0,1.0,1.0,1.0
+Neural Network (MLP),Word2Vec,0.9888,0.9891,0.9888,0.9887

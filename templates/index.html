@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReviewPulse AI — Creative Product Sentiment Studio</title>
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1D4ED8;
+            --bg: #F1F5F9;
+            --card: #FFFFFF;
+            --text: #0F172A;
+            --muted: #64748B;
+            --border: #E2E8F0;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            margin: 0;
+            background: radial-gradient(circle at top left, #DBEAFE 0%, #F8FAFC 45%, #EEF2FF 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 28px 20px;
+        }
+        .container { max-width: 1120px; margin: 0 auto; }
+
+        /* Top Header */
+        .topbar {
+            background: linear-gradient(120deg, #1E3A8A, #2563EB, #0284C7);
+            color: white;
+            padding: 24px 32px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.2);
+            margin-bottom: 24px;
+        }
+        .topbar h1 { margin: 0; font-size: 26px; letter-spacing: -0.5px; }
+        .topbar p { margin: 4px 0 0 0; color: #BAE6FD; font-size: 14px; }
+        .model-pill {
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Two-Column Studio Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 26px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        }
+        .panel h2 { margin: 0 0 6px 0; font-size: 19px; }
+        .panel .hint { margin: 0 0 18px 0; color: var(--muted); font-size: 13.5px; }
+
+        /* Product Selector Cards */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .prod-card {
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            background: #F8FAFC;
+            transition: all 0.2s ease;
+        }
+        .prod-card:hover { border-color: var(--primary); background: #EFF6FF; transform: translateY(-2px); }
+        .prod-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+        .prod-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 12px;
+            font-size: 14.5px;
+            background: #FFFFFF;
+            color: var(--text);
+            outline: none;
+            transition: border 0.2s;
+        }
+        input[type="text"]:focus, textarea:focus { border-color: var(--primary); }
+        textarea { height: 135px; resize: vertical; margin-top: 4px; }
+
+        /* Quick Preset Chips */
+        .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px 0; }
+        .chip {
+            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .chip:hover { background: #E2E8F0; }
+
+        .btn-analyze {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563EB, #1D4ED8);
+            color: white;
+            font-size: 15.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+            transition: transform 0.15s;
+        }
+        .btn-analyze:hover { transform: translateY(-1px); }
+
+        /* Result Output Styling */
+        .verdict-box {
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .Positive { background: linear-gradient(135deg, #ECFDF5, #D1FAE5); border: 1.5px solid #6EE7B7; color: #065F46; }
+        .Neutral  { background: linear-gradient(135deg, #FFFBEB, #FEF3C7); border: 1.5px solid #FCD34D; color: #92400E; }
+        .Negative { background: linear-gradient(135deg, #FEF2F2, #FEE2E2); border: 1.5px solid #FCA5A5; color: #991B1B; }
+
+        .verdict-header { display: flex; justify-content: space-between; align-items: center; }
+        .verdict-title { font-size: 22px; font-weight: 800; margin: 0; }
+        .stars { font-size: 18px; letter-spacing: 2px; margin-top: 6px; }
+
+        /* Animated Probability Bars */
+        .bar-row { margin-bottom: 12px; }
+        .bar-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        .bar-bg { background: #E2E8F0; height: 10px; border-radius: 999px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+        .fill-pos { background: #10B981; }
+        .fill-neu { background: #F59E0B; }
+        .fill-neg { background: #EF4444; }
+
+        /* Keyword Pills */
+        .drivers { margin-top: 16px; }
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin: 3px 4px 3px 0;
+        }
+        .tag-pos { background: #D1FAE5; color: #065F46; }
+        .tag-neg { background: #FEE2E2; color: #991B1B; }
+
+        /* Empty Placeholder */
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: var(--muted);
+            border: 2px dashed #CBD5E1;
+            border-radius: 16px;
+            background: #F8FAFC;
+        }
+
+        /* History Table */
+        .history-panel { margin-top: 24px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        th { text-align: left; padding: 10px; color: var(--muted); border-bottom: 1.5px solid var(--border); }
+        td { padding: 10px; border-bottom: 1px solid var(--border); }
+        .badge-sm { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Top Header -->
+    <div class="topbar">
+        <div>
+            <h1>🛍️ ReviewPulse AI Studio</h1>
+            <p>Interactive E-Commerce Product Review Sentiment & Explainable NLP Analyzer</p>
+        </div>
+        <div class="model-pill">⚡ Model: {{ model_name }}</div>
+    </div>
+
+    <!-- Main 2-Column Studio -->
+    <div class="grid">
+        <!-- Left Column: Product & Review Input -->
+        <div class="panel">
+            <h2>1. Select Product & Write Review</h2>
+            <p class="hint">Click a product card to auto-load a realistic customer review, or type your own below.</p>
+
+            <div class="product-grid">
+                <div class="prod-card" onclick="setScenario('Wireless Noise-Cancelling Headphones', 'Absolutely love these headphones! Battery lasts over 30 hours and sound is crystal clear.')">
+                    <span class="prod-icon">🎧</span>
+                    <span class="prod-name">Headphones</span>
+                </div>
+                <div class="prod-card" onclick="setScenario('Smart Fitness Watch Pro', 'Decent watch for basic daily step tracking, however the battery life is average and charging is slow.')">
+                    <span class="prod-icon">⌚</span>
+                    <span class="prod-name">Smart Watch</span>
+                </div>
+                <div class="prod-card" onclick="setScenario('UltraBoost Running Shoes', 'Terrible quality stitching! Tore apart within a week and feels like cheap plastic. Complete waste of money.')">
+                    <span class="prod-icon">👟</span>
+                    <span class="prod-name">Running Shoes</span>
+                </div>
+            </div>
+
+            <form method="POST">
+                <label for="productInput">Product Name</label>
+                <input type="text" id="productInput" name="product" value="{{ product }}" required>
+
+                <div class="chips">
+                    <button type="button" class="chip" onclick="fillText('Great build quality for the price. Fast delivery and works smoothly right out of the box!')">🟢 Try Positive</button>
+                    <button type="button" class="chip" onclick="fillText('It is okay for basic tasks, nothing extraordinary though. Meets basic expectations.')">🟡 Try Neutral</button>
+                    <button type="button" class="chip" onclick="fillText('Worst purchase ever. Stopped working after three days and customer support never replied.')">🔴 Try Negative</button>
+                </div>
+
+                <label for="reviewBox">Customer Review Text</label>
+                <textarea id="reviewBox" name="review" placeholder="Paste or type a product review here..." required>{{ review }}</textarea>
+
+                <button type="submit" class="btn-analyze" style="margin-top:16px;">✨ Analyze Review Sentiment</button>
+            </form>
+        </div>
+
+        <!-- Right Column: AI Insight Report -->
+        <div class="panel">
+            <h2>2. Live AI Sentiment Report</h2>
+            <p class="hint">Real-time polarity classification, estimated star rating, and trigger words.</p>
+
+            {% if result %}
+                <div class="verdict-box {{ result.sentiment }}">
+                    <div class="verdict-header">
+                        <h3 class="verdict-title">
+                            {% if result.sentiment == 'Positive' %}🟢 Positive Sentiment
+                            {% elif result.sentiment == 'Neutral' %}🟡 Neutral Sentiment
+                            {% else %}🔴 Negative Sentiment{% endif %}
+                        </h3>
+                        <strong>{{ result.confidence }}% Match</strong>
+                    </div>
+                    <div class="stars">
+                        Predicted Rating:
+                        {% for _ in range(result.stars) %}⭐{% endfor %}
+                        ({{ result.stars }}/5)
+                    </div>
+                </div>
+
+                <!-- Probability Bars -->
+                <div class="bar-row">
+                    <div class="bar-label"><span>🟢 Positive Probability</span><span>{{ result.probs['Positive'] }}%</span></div>
+                    <div class="bar-bg"><div class="bar-fill fill-pos" style="width: {{ result.probs['Positive'] }}%;"></div></div>
+                </div>
+                <div class="bar-row">
+                    <div class="bar-label"><span>🟡 Neutral Probability</span><span>{{ result.probs['Neutral'] }}%</span></div>
+                    <div class="bar-bg"><div class="bar-fill fill-neu" style="width: {{ result.probs['Neutral'] }}%;"></div></div>
+                </div>
+                <div class="bar-row">
+                    <div class="bar-label"><span>🔴 Negative Probability</span><span>{{ result.probs['Negative'] }}%</span></div>
+                    <div class="bar-bg"><div class="bar-fill fill-neg" style="width: {{ result.probs['Negative'] }}%;"></div></div>
+                </div>
+
+                <!-- Explainable Keyword Drivers -->
+                <div class="drivers">
+                    <label>🔍 Key Words Driving This Decision:</label>
+                    {% if result.pos_drivers or result.neg_drivers %}
+                        {% for w in result.pos_drivers %}
+                            <span class="tag tag-pos">+ {{ w }}</span>
+                        {% endfor %}
+                        {% for w in result.neg_drivers %}
+                            <span class="tag tag-neg">- {{ w }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span style="font-size:13px; color:#64748B;">Analyzed overall phrase context ({{ result.word_count }} words).</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div style="font-size: 42px; margin-bottom: 10px;">🤖</div>
+                    <strong>Ready to Analyze</strong>
+                    <p style="font-size: 13.5px; margin-top: 6px;">Pick a product card on the left or write a review and click <b>Analyze Review Sentiment</b>.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Live Session History -->
+    {% if history %}
+    <div class="panel history-panel">
+        <h2>🕒 Recent Reviews Analyzed in This Session</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Review Snippet</th>
+                    <th>Predicted Rating</th>
+                    <th>Sentiment</th>
+                    <th>Confidence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td><strong>{{ item.product }}</strong></td>
+                    <td>{{ item.snippet }}</td>
+                    <td>{% for _ in range(item.stars) %}⭐{% endfor %}</td>
+                    <td><span class="badge-sm {{ item.sentiment }}">{{ item.sentiment }}</span></td>
+                    <td>{{ item.confidence }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function setScenario(prod, text) {
+        document.getElementById('productInput').value = prod;
+        document.getElementById('reviewBox').value = text;
+    }
+    function fillText(text) {
+        document.getElementById('reviewBox').value = text;
+    }
+</script>
+</body>
+</html>
